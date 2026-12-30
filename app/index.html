@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>코스트코 할인 미리보기</title>
+<meta name="claude:search" content="코스트코 코리아 매장 방문 전에 진행 중인 할인 상품을 한눈에 보는 비공식 앱. 방문일을 고르면 그날 적용되는 할인만 보이고, 검색·분류·정렬을 하며 장보기 목록에 담아 매장에서 체크한다. 파란 머리띠에 빨간 할인액이 큰 가격표 모양 목록. Costco Korea deals, shopping list.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gothic+A1:wght@400;600;800;900&display=swap">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0e1720);--ink:light-dark(#14202b,#eef3f7);--mute:light-dark(#51606e,#a9b7c4);
+--line:light-dark(#d5dce2,#2c3b49);--soft:light-dark(#f1f4f6,#182532);--blue:light-dark(#00539b,#0b3f70);
+--link:light-dark(#00539b,#8cc4f5);--red:light-dark(#c4122f,#ff8590);--warn:light-dark(#fff0c2,#463812)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Gothic A1","Malgun Gothic",sans-serif;word-break:keep-all;overflow-wrap:anywhere;overflow-x:clip;font-variant-numeric:tabular-nums}
+.wrap{max-width:1240px;margin:auto;padding-inline:16px}
+button,input,select{font:inherit;color:inherit;min-height:44px;border-radius:6px;border:1px solid var(--line);background:var(--bg);padding:0 12px}
+button{cursor:pointer;font-weight:600}
+button:hover{border-color:currentColor}
+:focus-visible{outline:3px solid var(--link);outline-offset:2px}
+a{color:var(--link);white-space:nowrap}
+h1,h2,h3,p{margin:0}
+header{background:var(--blue);color:#fff}
+header :focus-visible{outline-color:#fff}
+header .wrap{padding-block:22px;display:grid;gap:18px}
+h1{font-size:clamp(30px,6vw,44px);line-height:1.08;font-weight:900;letter-spacing:-.02em}
+.visit{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.visit label{font-weight:600;margin-right:4px}
+.visit input,.visit button{background:transparent;color:#fff;border-color:#ffffff80}
+.visit input{color-scheme:dark}
+.visit button[aria-pressed=true]{background:#fff;color:#00539b}
+.sum{display:flex;flex-wrap:wrap;gap:6px 28px;align-items:baseline}
+.sum b{font-size:30px;font-weight:900;margin-right:3px}
+.notice{background:var(--warn)}.notice p{padding-block:10px;font-size:15px}
+#join .wrap{padding-bottom:12px}
+#share{border-top:1px solid var(--line);margin-top:20px;padding-top:16px;display:grid;gap:8px;justify-items:start}#share h3{font-size:17px}#share p{font-size:15px;color:var(--mute)}#share .row{flex-wrap:wrap}
+[hidden]{display:none!important}
+.tools{position:sticky;top:0;z-index:2;background:var(--bg);border-bottom:1px solid var(--line);padding-block:10px}
+.row{display:flex;gap:8px}.row input{flex:1}
+.chips{display:flex;gap:6px;overflow-x:auto;margin-top:8px;padding:3px;scrollbar-width:none}
+.chips button{flex:none;border-radius:22px;font-size:15px}
+.chips button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+main{display:grid;gap:36px;padding-bottom:110px}
+.group h2{font-size:21px;font-weight:900;margin:28px 0 2px;display:flex;gap:8px;align-items:baseline}
+.group h2 small{font-size:15px;font-weight:400;color:var(--mute)}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));column-gap:28px;list-style:none;margin:0;padding:0}
+.cards li{display:grid;grid-template-columns:1fr auto;gap:2px 12px;padding-block:14px;border-bottom:1px solid var(--line);align-content:start}
+.off{color:var(--red);font-weight:900;font-size:25px;line-height:1.15;letter-spacing:-.02em}
+.off small{font-size:15px;font-weight:800;letter-spacing:0}
+.cards h3{font-size:17px;line-height:1.35;font-weight:800}
+.meta{font-size:14px;color:var(--mute);grid-column:1/-1}
+.meta b{color:var(--ink);font-weight:600}
+.meta .hot{color:var(--red);font-weight:800}
+.add{grid-column:2;grid-row:1/3;align-self:center;min-width:64px}
+.add[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:#fff}
+.empty{padding:36px 0;color:var(--mute)}.empty button{margin-top:12px;color:var(--ink)}
+#list{padding-top:24px}
+#list h2{font-size:24px;font-weight:900}
+.total{margin-block:10px 14px;font-size:15px;color:var(--mute)}
+.total b{display:block;font-size:32px;line-height:1.2;color:var(--red);font-weight:900}
+#items{list-style:none;margin:12px 0;padding:0}
+#items li{display:grid;grid-template-columns:44px 1fr auto;align-items:center;gap:4px 8px;padding-block:8px;border-bottom:1px solid var(--line)}
+#items input{width:24px;height:24px;min-height:0;margin:10px;accent-color:#00539b}
+#items label{font-weight:600;line-height:1.35;padding-block:6px;cursor:pointer}
+#items small{display:block;font-size:14px;font-weight:400;color:var(--mute)}
+#items .done label{text-decoration:line-through;color:var(--mute)}
+.qty{display:flex;align-items:center}.qty button{width:44px;padding:0;border-color:transparent;font-size:20px}.qty span{min-width:20px;text-align:center;font-weight:800}
+.qty button:disabled{opacity:.35;cursor:default}
+footer{background:var(--soft);font-size:15px;color:var(--mute)}
+footer .wrap{padding-block:24px 100px;display:grid;gap:6px}
+nav{position:fixed;inset:auto 0 0;z-index:3;display:grid;grid-template-columns:1fr 1fr;background:var(--bg);border-top:1px solid var(--line);padding:6px 16px calc(6px + env(safe-area-inset-bottom));gap:8px}
+nav button{min-height:50px;border-color:transparent}
+nav button[aria-current=page]{background:var(--blue);color:#fff}
+@media(max-width:480px){header .wrap{padding-block:18px;gap:14px}.visit{flex-wrap:nowrap;gap:6px}.visit label{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}.visit input{flex:1 1 136px;padding:0 8px}.visit button{flex:none;padding:0 8px;font-size:15px}.sum{gap:4px 14px;font-size:15px}.sum b{font-size:26px}}
+@media(max-width:899px){body[data-view=deals] #list,body[data-view=list] #deals,body[data-view=list] .tools{display:none}}
+@media(min-width:900px){nav{display:none}main{grid-template-columns:minmax(0,1fr) 340px;align-items:start}
+#list{position:sticky;top:126px;max-height:calc(100vh - 136px);overflow-y:auto;padding-inline:4px}
+footer .wrap{padding-block:24px}main{padding-bottom:48px}}
+</style>
+</head>
+<body data-view="deals">
+<header><div class="wrap">
+  <h1>코스트코 할인 미리보기</h1>
+  <div class="visit"><label for="date">방문일</label><input type="date" id="date"><button id="today">오늘</button><button id="sat">토요일</button><button id="sun">일요일</button></div>
+  <p class="sum" id="sum" aria-live="polite">할인 정보를 불러오는 중</p>
+</div></header>
+<div class="notice" id="join" hidden><div class="wrap"><p id="joinText" role="status"></p><div class="row"><button id="joinYes">참여하기</button><button id="joinNo">나중에</button></div></div></div>
+<div class="notice" id="notice" hidden><div class="wrap"><p id="noticeText"></p></div></div>
+<div class="tools"><div class="wrap">
+  <div class="row"><input type="search" id="q" aria-label="상품 이름이나 품번 검색" placeholder="상품 이름, 품번 검색">
+  <select id="sort" aria-label="정렬"><option value="cat">분류별</option><option value="off">할인액 큰 순</option><option value="pct">할인율 높은 순</option><option value="end">마감 빠른 순</option></select></div>
+  <div class="chips" id="chips" role="group" aria-label="상품 분류"></div>
+</div></div>
+<main class="wrap">
+  <section id="deals" aria-label="할인 상품"></section>
+  <section id="list" aria-labelledby="lh">
+    <h2 id="lh">장보기 목록</h2>
+    <p class="total" id="total"></p>
+    <form class="row" id="memoForm"><input id="memo" maxlength="60" aria-label="직접 추가할 물건" placeholder="우유, 계란 등 직접 추가"><button>추가</button></form>
+    <ul id="items"></ul>
+    <button id="clear" hidden>체크한 물건 지우기</button>
+    <p class="total" id="saveState" role="status"></p>
+    <div id="share" hidden></div>
+  </section>
+</main>
+<footer><div class="wrap">
+  <p id="src"></p>
+  <p>할인액·구매제한·기간은 매장 행사 안내 기준입니다. 매장 판매가는 공개되지 않아 배송비가 포함된 온라인몰 가격을 참고로 표시하며, 매장 가격과 다를 수 있습니다. 할인율도 온라인몰 가격 기준입니다.</p>
+  <p>재고 소진이나 제조사 사정으로 행사가 일찍 끝날 수 있습니다. 코스트코와 관련 없는 개인용 비공식 앱입니다.</p>
+</div></footer>
+<nav aria-label="화면 전환"><button data-go="deals">할인 상품</button><button data-go="list">장보기 목록 <span id="cnt"></span></button></nav>
+<script>
+{
+const $=id=>document.getElementById(id), won=n=>Number(n).toLocaleString('ko-KR')+'원';
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const iso=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const day=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+const md=s=>`${+s.slice(5,7)}월 ${+s.slice(8,10)}일`;
+const today=()=>iso(new Date());
+const next=w=>{const d=new Date();d.setDate(d.getDate()+(w-d.getDay()+7)%7);return iso(d)};
+const left=(a,b)=>Math.round((day(b)-day(a))/864e5);
+const ORDER=['신선·냉동·간편식','간식·가공식품','음료·주류','건강식품','세탁·청소·주방','뷰티·욕실','가전·디지털','패션·완구·침구'];
+let data=null, cart={}, pending={}, col=null;
+let ui={q:'',cat:'',sort:'cat',date:today()};
+const pct=i=>i.base>i.price?Math.round((1-i.price/i.base)*100):0;
+
+/* 저장: 이 기기에 먼저 저장한다. 함께 쓰는 목록이 있으면 Firebase 실시간 데이터베이스와 맞춘다.
+   list = 목록 암호(초대 링크에 들어 있음), pending = 아직 서버에 보내지 못한 변경 */
+let sync='', list='', remote={}, es=null, busy=false, timer=0;
+const LIST=/^[0-9a-f]{32}$/;
+const keep=()=>{try{localStorage.setItem('cart',JSON.stringify({cart,pending,list}))}catch{}};
+try{const s=JSON.parse(localStorage.getItem('cart'));cart=s?.cart||{};pending=s?.pending||{};list=LIST.test(s?.list)?s.list:''}catch{}
+const at=(id,l=list)=>`${sync}/lists/${l}${id?'/i'+id:''}.json`;
+const api=async(url,o={})=>{const r=await fetch(url,{...o,signal:AbortSignal.timeout(10000)});if(!r.ok)throw r.status;return r.json()};
+const clean=o=>Object.fromEntries(Object.entries(o||{}).filter(([k,v])=>/^i\w+$/.test(k)&&typeof v?.name==='string').map(([k,v])=>[k.slice(1),v]));
+const say=t=>$('saveState').textContent=t;
+const invite=()=>location.origin+location.pathname+'#join-'+list;
+async function flush(){
+  if(!list||!sync||busy)return;busy=true;clearTimeout(timer);const l=list;
+  try{for(let ids;l===list&&(ids=Object.keys(pending)).length;){const id=ids[0],v=pending[id];
+    await api(at(id,l),v?{method:'PUT',body:JSON.stringify(v)}:{method:'DELETE'});
+    if(l!==list)break;
+    v?remote[id]=v:delete remote[id];
+    if(pending[id]===v)delete pending[id];keep()}
+    say('')}
+  catch(e){say(e===401?'함께 쓰는 목록에 저장할 권한이 없습니다. Firebase 보안 규칙을 확인하세요.':'지금은 연결이 안 되어 이 기기에 저장했습니다. 연결되면 자동으로 맞춥니다.');timer=setTimeout(flush,15000)}
+  busy=false;if(l!==list)flush()}
+function put(id,v){if(v)cart[id]=v;else delete cart[id];if(list)pending[id]=v;keep();drawList();flush()}
+function merge(){const n={...remote};for(const k in pending)pending[k]?n[k]=pending[k]:delete n[k];cart=n;keep();drawDeals();drawList()}
+function listen(){
+  es?.close();es=null;if(!list||!sync)return;
+  const s=es=new EventSource(at());
+  const on=e=>{if(s!==es)return;const{path,data:d}=JSON.parse(e.data);const id=path.split('/')[1];
+    if(!id)remote=e.type==='put'?clean(d):{...remote,...clean(d)};
+    else if(path.split('/').length===2){delete remote[id.slice(1)];Object.assign(remote,clean({[id]:d}))}
+    merge()};
+  s.addEventListener('put',on);s.addEventListener('patch',on);
+  s.onopen=()=>{say('');flush()};
+  s.onerror=()=>{if(s!==es)return;say('함께 쓰는 목록과 연결이 끊겼습니다. 다시 연결하는 중입니다.');if(s.readyState===2)setTimeout(()=>{if(s===es)listen()},15000)}}
+function drawShare(){
+  $('share').hidden=!sync;
+  redraw($('share'),list?`<h3>함께 쓰는 중</h3><p>초대 링크를 받은 사람과 이 목록을 실시간으로 같이 씁니다. 링크가 있으면 누구나 목록을 보고 고칠 수 있으니 함께 쓸 사람에게만 보내세요.</p>
+    <div class="row"><button data-s="send" data-f="s1">초대 링크 보내기</button><button data-s="leave" data-f="s2">함께 쓰기 끝내기</button></div>`
+   :`<h3>함께 쓰기</h3><p>초대 링크를 보내면 가족과 이 목록을 실시간으로 같이 쓸 수 있습니다.</p><button data-s="make" data-f="s1">함께 쓰기 시작</button>`)}
+function use(l){list=l;remote={};keep();history.replaceState(null,'','#join-'+l);drawShare();listen()}
+async function send(){
+  const url=invite();
+  if(navigator.share)try{return await navigator.share({title:'코스트코 장보기 목록',url})}catch(e){if(e.name==='AbortError')return}
+  try{await navigator.clipboard.writeText(url);say('초대 링크를 복사했습니다. 메시지에 붙여넣어 보내세요.')}catch{say('이 주소를 복사해 보내세요: '+url)}}
+function checkJoin(){
+  const l=location.hash.startsWith('#join-')?location.hash.slice(6):'';
+  const ask=sync&&LIST.test(l)&&l!==list;$('join').hidden=!ask;
+  if(ask){const n=Object.keys(cart).length;$('joinText').textContent='함께 쓰는 장보기 목록에 초대받았습니다.'+(list?' 참여하면 지금 함께 쓰는 목록과는 연결이 끝납니다.':n?` 참여하면 이 기기에 담아 둔 ${n}개도 합쳐집니다.`:'')}
+  else if(list&&sync)history.replaceState(null,'','#join-'+list)}
+async function join(){
+  const l=location.hash.slice(6);$('joinYes').disabled=true;
+  try{const r=clean(await api(at('',l)));
+    pending=list?{}:Object.fromEntries(Object.entries(cart).filter(([k])=>!r[k]));
+    use(l);remote=r;merge();$('join').hidden=true;view('list',true)}
+  catch{$('joinText').textContent='목록에 연결하지 못했습니다. 인터넷 연결을 확인하고 다시 눌러 주세요.'}
+  $('joinYes').disabled=false}
+async function connect(){
+  try{sync=String((await(await fetch('config.json',{cache:'no-cache'})).json()).syncUrl||'').trim().replace(/\/+$/,'')}catch{}
+  drawShare();checkJoin();listen()}
+
+function redraw(el,html){const f=document.activeElement?.dataset?.f,inside=el.contains(document.activeElement);el.innerHTML=html;
+  if(inside&&f)[...el.querySelectorAll('[data-f]')].find(e=>e.dataset.f===f)?.focus()}
+const active=()=>data.items.filter(i=>i.start<=ui.date&&ui.date<=i.end);
+
+function card(i){
+  const l=left(ui.date,i.end),p=pct(i),on=!!cart[i.id];
+  const end=l===0?'<span class="hot">방문일이 마지막 날</span>':l<=4?`<span class="hot">${md(i.end)}까지</span>`:md(i.end)+'까지';
+  const bits=[end,'품번 '+esc(i.id)];
+  if(i.limit)bits.push(`구매제한 ${+i.limit}개`);
+  if(i.note)bits.push(`<b>${esc(i.note)}</b>`);
+  const price=i.price?`온라인몰 <b>${won(i.price)}</b>${p?` (정가 ${won(i.base)}, ${p}% 할인)`:''}`:'';
+  const url=/^https:\/\/www\.costco\.co\.kr\//.test(i.url||'')?`<a href="${esc(i.url)}" target="_blank" rel="noopener" aria-label="${esc(i.name)} 온라인몰에서 보기">상품 보기</a>`:'';
+  return `<li><p class="off">${i.offText?'<small>최대 </small>':''}${won(i.off)} <small>할인</small></p>
+  <h3>${esc(i.name)}</h3>
+  <button class="add" data-add="${esc(i.id)}" data-f="a${esc(i.id)}" aria-pressed="${on}" aria-label="${esc(i.name)} 장보기 목록에 ${on?'담김, 빼기':'담기'}">${on?'담김':'담기'}</button>
+  <p class="meta">${esc(i.spec)}${i.offText?'<br>'+esc(i.offText):''}</p>
+  <p class="meta">${bits.join(' · ')}</p>
+  <p class="meta">${[price,url].filter(Boolean).join(' · ')}</p></li>`}
+
+function drawDeals(){
+  if(!data)return;
+  const on=active(),q=ui.q.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  const hit=on.filter(i=>{const t=(i.name+i.spec+i.codes.join(' ')).toLowerCase();return q.every(w=>t.includes(w))});
+  const soon=on.filter(i=>left(ui.date,i.end)<=4).length,later=data.items.filter(i=>i.start>ui.date).length;
+  $('sum').innerHTML=`<span><b>${on.length}</b>개 할인 중</span>`+(soon?`<span><b>${soon}</b>개 곧 마감</span>`:'')+(later?`<span><b>${later}</b>개 이후 시작</span>`:'');
+  redraw($('chips'),[['','전체',hit.length],...ORDER.map(c=>[c,c,hit.filter(i=>i.cat===c).length])].filter(c=>c[2]||c[0]===ui.cat||!c[0])
+    .map(([v,n,k])=>`<button data-cat="${v}" data-f="c${v}" aria-pressed="${ui.cat===v}">${n} ${k}</button>`).join(''));
+  const show=hit.filter(i=>!ui.cat||i.cat===ui.cat);
+  const by={off:(a,b)=>b.off-a.off,pct:(a,b)=>pct(b)-pct(a)||b.off-a.off,end:(a,b)=>a.end.localeCompare(b.end)||b.off-a.off}[ui.sort];
+  const title={off:'할인액 큰 순',pct:'할인율 높은 순',end:'마감 빠른 순'}[ui.sort];
+  const groups=by?[[title,[...show].sort(by)]]:ORDER.map(c=>[c,show.filter(i=>i.cat===c).sort((a,b)=>b.off-a.off)]);
+  const max=data.items.reduce((m,i)=>i.end>m?i.end:m,'');
+  redraw($('deals'),show.length?groups.filter(g=>g[1].length).map(([n,a])=>`<div class="group"><h2>${n} <small>${a.length}개</small></h2><ul class="cards">${a.map(card).join('')}</ul></div>`).join('')
+    :on.length?'<div class="empty"><p>조건에 맞는 할인 상품이 없습니다.</p><button data-reset data-f="r">검색 조건 지우기</button></div>'
+    :`<div class="empty"><p>${md(ui.date)}에 적용되는 할인 정보가 없습니다. 지금 가진 정보는 ${md(max)}까지의 행사입니다.</p></div>`);
+  $('today').setAttribute('aria-pressed',ui.date===today());$('sat').setAttribute('aria-pressed',ui.date===next(6));$('sun').setAttribute('aria-pressed',ui.date===next(0));
+  const d=day(ui.date),n=Math.ceil(d.getDate()/7),msg=[];
+  if(today()>max)msg.push('저장된 행사가 모두 끝났습니다. 할인 정보를 새로 받아야 합니다.');
+  if(d.getDay()===0&&(n===2||n===4))msg.push(`${md(ui.date)}은 ${n}번째 일요일이라 의무휴업하는 매장이 많습니다. <a href="https://www.costco.co.kr/store-finder" target="_blank" rel="noopener">매장 휴무일 확인</a>`);
+  if(ui.date.slice(5)==='01-01')msg.push('1월 1일은 휴점할 수 있습니다. <a href="https://www.costco.co.kr/store-finder" target="_blank" rel="noopener">매장 휴무일 확인</a>');
+  $('notice').hidden=!msg.length;$('noticeText').innerHTML=msg.join('<br>');
+}
+
+function drawList(){
+  const a=Object.entries(cart).sort((x,y)=>(x[1].done?1:0)-(y[1].done?1:0)||(x[1].at||0)-(y[1].at||0));
+  const deal=id=>data?.items.find(i=>i.id===id), ok=i=>i&&i.start<=ui.date&&ui.date<=i.end;
+  let save=0,vary=false;
+  redraw($('items'),a.map(([id,v])=>{
+    const i=deal(id),q=Math.max(1,+v.qty||1);let s='직접 추가';
+    if(!v.memo){if(ok(i)){save+=i.off*q;if(i.offText)vary=true;s=`${won(i.off)} 할인${i.limit?`, 구매제한 ${+i.limit}개`:''}`}
+      else s=i&&i.start>ui.date?`방문일에는 할인 전 (${md(i.start)} 시작)`:data?'방문일에는 할인 종료':''}
+    return `<li class="${v.done?'done':''}"><input type="checkbox" id="k${esc(id)}" data-done="${esc(id)}" data-f="k${esc(id)}" ${v.done?'checked':''}><label for="k${esc(id)}">${esc(v.name)}<small>${s}</small></label>
+    <span class="qty"><button data-q="-1" data-id="${esc(id)}" data-f="m${esc(id)}" aria-label="${esc(v.name)} ${q>1?'수량 줄이기':'목록에서 빼기'}">${q>1?'−':'×'}</button><span>${q}</span><button data-q="1" data-id="${esc(id)}" data-f="p${esc(id)}" aria-label="${esc(v.name)} 수량 늘리기" ${i?.limit&&q>=i.limit?'disabled':''}>+</button></span></li>`}).join(''));
+  $('total').innerHTML=a.length?`<b>${won(save)} 절약</b>${md(ui.date)} 방문 기준 할인액 합계${vary?' (옵션별로 다른 상품은 최대 금액)':''}`:'할인 상품에서 담기를 누르면 여기에 모이고, 매장에서 하나씩 체크할 수 있습니다.';
+  $('clear').hidden=!a.some(x=>x[1].done);
+  $('cnt').textContent=a.length||'';
+}
+function draw(){drawDeals();drawList()}
+function view(v,push){v=v==='list'?'list':'deals';document.body.dataset.view=v;document.querySelectorAll('nav button').forEach(b=>b.dataset.go===v?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));if(push){if(!list)history.replaceState(null,'','#'+v);scrollTo(0,0)}}
+function fill(){$('q').value=ui.q;$('sort').value=ui.sort;$('date').value=ui.date}
+function setDate(d){if(!d)return;ui.date=d;fill();draw()}
+
+$('date').onchange=e=>setDate(e.target.value);
+$('today').onclick=()=>setDate(today());$('sat').onclick=()=>setDate(next(6));$('sun').onclick=()=>setDate(next(0));
+$('q').oninput=e=>{ui.q=e.target.value;drawDeals()};
+$('sort').onchange=e=>{ui.sort=e.target.value;drawDeals()};
+$('chips').onclick=e=>{const b=e.target.closest('button');if(b){ui.cat=b.dataset.cat;drawDeals()}};
+$('deals').onclick=e=>{const b=e.target.closest('button');if(!b)return;
+  if('reset'in b.dataset){ui.q=ui.cat='';fill();return drawDeals()}
+  if('retry'in b.dataset)return load();
+  const i=data.items.find(x=>x.id===b.dataset.add);if(!i)return;
+  put(i.id,cart[i.id]?null:{name:i.name,qty:1,done:false,at:Date.now()});drawDeals()};
+$('items').onchange=e=>{const id=e.target.dataset.done;if(cart[id])put(id,{...cart[id],done:e.target.checked})};
+$('items').onclick=e=>{const b=e.target.closest('button');if(!b)return;const id=b.dataset.id,v=cart[id];if(!v)return;
+  const q=(+v.qty||1)+ +b.dataset.q;put(id,q<1?null:{...v,qty:q});if(q<1)drawDeals()};
+$('memoForm').onsubmit=e=>{e.preventDefault();const n=$('memo').value.trim();if(!n)return;put('m'+Date.now()+Math.random().toString(36).slice(2,6),{memo:true,name:n,qty:1,done:false,at:Date.now()});$('memo').value=''};
+$('clear').onclick=()=>{for(const id in cart)if(cart[id].done)put(id,null);drawDeals()};
+document.querySelector('nav').onclick=e=>{const b=e.target.closest('button');if(b)view(b.dataset.go,true)};
+addEventListener('hashchange',()=>{if(location.hash.startsWith('#join-'))checkJoin();else view(location.hash.slice(1))});
+$('share').onclick=e=>{const a=e.target.closest('button')?.dataset.s;
+  if(a==='make'){pending={...cart};use([...crypto.getRandomValues(new Uint8Array(16))].map(b=>b.toString(16).padStart(2,'0')).join(''));send()}
+  if(a==='send')send();
+  if(a==='leave'){es?.close();es=null;clearTimeout(timer);list='';pending={};remote={};keep();history.replaceState(null,'','#list');drawShare();say('함께 쓰기를 끝냈습니다. 목록은 이 기기에 남아 있고, 이제 서로 반영되지 않습니다.')}};
+$('joinYes').onclick=join;
+$('joinNo').onclick=()=>{$('join').hidden=true;history.replaceState(null,'','#'+(list?'join-'+list:'deals'))};
+addEventListener('online',()=>{listen();flush()});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)listen()});
+
+async function load(){
+  try{const r=await fetch('deals.json');if(!r.ok)throw 0;data=await r.json();
+    const[d,t]=data.updated.split('T');
+    $('src').innerHTML=`<a href="https://www.costco.co.kr/events" target="_blank" rel="noopener">코스트코 코리아 매장행사 안내</a>에서 ${md(d)} ${esc(t)}에 받은 정보입니다.`;
+    draw()}
+  catch{$('sum').textContent='';$('deals').innerHTML='<div class="empty"><p>할인 정보를 불러오지 못했습니다. 인터넷 연결을 확인하고 다시 시도하세요.</p><button data-retry>다시 불러오기</button></div>'}}
+const hot=window.claude?.hot;
+hot?.snapshot?.(()=>({ui,memo:$('memo').value}));
+function start(s){if(s?.ui){ui={...ui,...s.ui};$('memo').value=s.memo||''}fill();view(location.hash.slice(1));drawList();load();connect()}
+hot?.ready?hot.ready(start):start(hot?.data);
+}
+</script>
+</body>
+</html>
