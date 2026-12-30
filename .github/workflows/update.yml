@@ -1,0 +1,52 @@
+name: 할인정보 갱신
+
+on:
+  schedule:
+    - cron: "17 0 * * 1" # 매주 월요일 오전 9시 17분 (한국 시간)
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - name: 할인정보 받기
+        id: fetch
+        continue-on-error: true
+        run: python update_deals.py
+      - name: 바뀐 정보 저장
+        if: steps.fetch.outcome == 'success'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add app/deals.json
+          git diff --cached --quiet || (git commit -m "할인정보 갱신" && git push)
+      - uses: actions/configure-pages@v6
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: app
+      - name: 사이트에 올리기
+        id: deploy
+        uses: actions/deploy-pages@v5
+      - name: 갱신 실패 알림
+        if: steps.fetch.outcome == 'failure'
+        run: |
+          echo "::error::할인정보를 받지 못해 이전 정보를 그대로 올렸습니다."
+          exit 1
