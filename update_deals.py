@@ -2,13 +2,15 @@
 
 실행: python update_deals.py
 - 매장 전단(할인액, 품번, 구매제한, 기간, 점포 안내): https://www.costco.co.kr/events 의 배너 설명 텍스트
-- 온라인몰 가격(참고용): 같은 행사의 온라인 상품 목록
+- 온라인몰 가격(참고용)과 상품 사진 주소: 같은 행사의 온라인 상품 목록
 표준 라이브러리만 사용한다.
 """
 import json
 import re
 import sys
+import urllib.error
 import urllib.request
+from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta, timezone
 from html.parser import HTMLParser
 from pathlib import Path
@@ -41,7 +43,7 @@ CATEGORIES = [
 
 
 def fetch(url):
-    req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0", "Accept-Language": "ko"})
+    req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0", "Accept-Language": "ko", "Accept": "text/html,application/json"})
     with urllib.request.urlopen(req, timeout=60) as r:
         return r.read().decode("utf-8")
 
@@ -134,6 +136,23 @@ def online_products():
     return out
 
 
+def product(code):
+    """행사 목록에 없는 상품을 품번으로 찾는다. 온라인몰에 없으면 None."""
+    try:
+        return json.loads(fetch(f"{BASE}/rest/v2/korea/products/{code}?fields=FULL&lang=ko&curr=KRW"))
+    except (urllib.error.URLError, TimeoutError, ValueError):
+        return None
+
+
+def photo(p, size):
+    images = {}
+    for i in p.get("images", []):
+        if i.get("url", "").startswith("/medias/"):
+            images.setdefault(i.get("format"), i["url"])  # 첫 번째가 대표 사진
+    path = images.get(size + "-webp") or images.get(size)
+    return BASE + path if path else ""
+
+
 def main():
     parser = Alts()
     parser.feed(fetch(BASE + "/events"))
@@ -145,10 +164,16 @@ def main():
         sys.exit(f"중단: 할인 상품을 {len(items)}개만 찾았습니다. 기존 deals.json 은 그대로 둡니다.")
 
     online = online_products()
+    missing = [it["codes"][0] for it in items.values() if not any(c in online for c in it["codes"])]
+    with ThreadPoolExecutor(6) as pool:
+        online.update({c: p for c, p in zip(missing, pool.map(product, missing)) if p and p.get("url")})
     for it in items.values():
         p = next((online[c] for c in it["codes"] if c in online), None)
         if p:
             it["url"] = BASE + p["url"]
+            for key, size in (("img", "results"), ("imgL", "product")):
+                if photo(p, size):
+                    it[key] = photo(p, size)
             if p.get("price") and p.get("basePrice"):
                 it["price"] = p["price"]["intValue"]
                 it["base"] = p["basePrice"]["intValue"]
@@ -161,7 +186,7 @@ def main():
     }
     OUT.parent.mkdir(exist_ok=True)
     OUT.write_text(json.dumps(result, ensure_ascii=False, indent=0), encoding="utf-8")
-    print(f"저장 완료: {len(items)}개 (온라인 가격 {sum('price' in i for i in items.values())}개)")
+    print(f"저장 완료: {len(items)}개 (온라인 가격 {sum('price' in i for i in items.values())}개, 사진 {sum('img' in i for i in items.values())}개)")
 
 
 if __name__ == "__main__":
