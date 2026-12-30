@@ -72,7 +72,10 @@ main{display:grid;gap:40px;padding-bottom:calc(96px + env(safe-area-inset-bottom
 .add .y{display:none}.add[aria-pressed=true]{background:#0b4a86;color:#fff}.add[aria-pressed=true] .y{display:block}.add[aria-pressed=true] .n{display:none}
 .off{color:var(--red);font-weight:750;font-size:18px;line-height:1.25;letter-spacing:-.02em}
 .off small{font-size:14px;font-weight:650}
-.cards h3{font-size:15px;line-height:1.4;font-weight:600;margin-top:3px}
+.cards .off{margin-top:7px}
+.fin{font-size:20px;font-weight:750;line-height:1.3;letter-spacing:-.025em;margin-top:6px}.off+.fin{margin-top:1px}.fin span{display:block;line-height:1.4}.fin+.off{font-size:15px;margin-top:1px!important}.fin+.off small{font-size:14px}.fin small,.fin s,.fin.no{font-size:13px;font-weight:500;color:var(--mute);letter-spacing:-.01em}.fin s{white-space:nowrap}
+.body .fin{font-size:28px}.body .fin+.off{font-size:18px}.body .fin small,.body .fin s,.body .fin.no{font-size:15px}
+.cards h3{font-size:15px;line-height:1.4;font-weight:600}
 .cards h3 button{all:unset;cursor:pointer;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
 .cards h3 button::before{content:"";position:absolute;inset:0;border-radius:14px}
 .cards h3 button:focus-visible::before{outline:3px solid var(--act);outline-offset:3px}
@@ -106,7 +109,7 @@ dialog::backdrop{background:rgb(0 0 0/.5)}
 dialog .pic{border-radius:0;aspect-ratio:5/4;margin:0}dialog .pic img{padding:18px;position:absolute;inset:0}
 .body{padding:20px 20px calc(20px + env(safe-area-inset-bottom));display:grid;gap:14px}
 .body h2{font-size:20px;line-height:1.35;font-weight:700;letter-spacing:-.02em}
-.body .off{font-size:26px;margin-bottom:4px}
+.body .off{font-size:26px;margin-top:8px}
 dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:9px 18px;font-size:15px}dt{color:var(--mute)}dd{margin:0;text-align:right}
 .body .row>*{flex:1;height:50px;border-radius:12px;display:grid;place-items:center;text-decoration:none;font-weight:650}
 .body .row a{border:1px solid var(--line);color:var(--ink)}
@@ -261,12 +264,18 @@ document.addEventListener('error',e=>{const p=e.target.tagName==='IMG'&&e.target
 const endText=i=>{const l=left(ui.date,i.end);return l===0?'<span class="hot">방문일에 마감</span>':l<=SOON?`<span class="hot">${md(i.end)} 마감</span>`:md(i.end)+'까지'};
 const offText=i=>`<p class="off">${i.offText?'<small>최대 </small>':''}${won(i.off)} <small>할인</small></p>`;
 
+/* 매장 판매가는 공개되지 않는다. 온라인몰 가격만 있으므로 항상 '온라인'이라고 밝힌다 */
+const priceText=i=>!i.price?'<p class="fin no">가격은 매장에서 확인</p>'
+  :pct(i)?`<p class="fin"><span><small>온라인가</small> <s aria-label="할인 전 ${won(i.base)}">${won(i.base)}</s></span>${won(i.price)}</p>`
+  :`<p class="fin no">온라인 정상가 ${won(i.price)}</p>`;
+const prices=i=>pct(i)?priceText(i)+offText(i):offText(i)+priceText(i);
+
 function card(i){
   const p=pct(i),id=esc(i.id),n=esc(i.name);
   return `<li><div class="pw">${pic(i,p?`<span class="rate" aria-label="온라인몰 기준 ${p}% 할인">${p}%</span>`:'')}
   <button class="add" data-add="${id}" data-f="a${id}" data-n="${n}">${svg('<path class="n" d="M12 5v14M5 12h14"/><path class="y" d="m5 12.5 4.5 4.5L19 7.5"/>')}</button></div>
-  ${offText(i)}<h3><button data-open="${id}" data-f="o${id}">${n}</button></h3>
-  <p class="sub one">${esc(i.spec)}</p><p class="sub">${endText(i)}</p>${i.note?`<p class="sub">${esc(i.note)}</p>`:''}</li>`}
+  <h3><button data-open="${id}" data-f="o${id}">${n}</button></h3>
+  <p class="sub one">${esc(i.spec)}</p>${prices(i)}<p class="sub">${endText(i)}</p>${i.note?`<p class="sub">${esc(i.note)}</p>`:''}</li>`}
 
 /* 담김 표시만 바꾼다. 사진이 깜빡이지 않도록 목록을 다시 그리지 않는다 */
 function marks(){
@@ -276,11 +285,11 @@ function marks(){
 
 function detail(i){
   const rows=[['규격',esc(i.spec)],['행사 기간',`${md(i.start)} ~ ${md(i.end)}`],['구매 제한',i.limit?`${+i.limit}개`:'없음'],
-    i.offText&&['옵션별 할인',esc(i.offText)],i.price&&['온라인몰 가격',`<b>${won(i.price)}</b>${pct(i)?`<br><small>정가 ${won(i.base)}, ${pct(i)}% 할인</small>`:''}`],
+    i.offText&&['옵션별 할인',esc(i.offText)],pct(i)&&['온라인몰 할인율',pct(i)+'%'],
     i.reviews&&['온라인몰 평점',`${Number(i.rating).toFixed(1)} (${Number(i.reviews).toLocaleString('ko-KR')}개)`],i.note&&['점포 안내',esc(i.note)],['품번',esc(i.codes.join(', '))]].filter(r=>r&&r[1]);
   const url=/^https:\/\/www\.costco\.co\.kr\//.test(i.url||'')?`<a href="${esc(i.url)}" target="_blank" rel="noopener">온라인몰에서 보기</a>`:'';
   $('detail').innerHTML=`<button class="x" data-close aria-label="닫기">${svg('<path d="M6 6l12 12M18 6 6 18"/>')}</button>${pic(i,'',true)}
-    <div class="body"><div>${offText(i)}<h2 id="dn">${esc(i.name)}</h2></div><dl>${rows.map(([a,b])=>`<dt>${a}</dt><dd>${b}</dd>`).join('')}</dl>
+    <div class="body"><div><h2 id="dn">${esc(i.name)}</h2>${prices(i)}</div><dl>${rows.map(([a,b])=>`<dt>${a}</dt><dd>${b}</dd>`).join('')}</dl>
     <div class="row">${url}<button class="main" data-add="${esc(i.id)}" data-n="${esc(i.name)}" data-text="1"></button></div></div>`;
   marks();$('detail').showModal()}
 
@@ -322,7 +331,7 @@ function drawList(){
   let save=0,vary=false;
   redraw($('items'),a.map(([id,v])=>{
     const i=deal(id),q=Math.max(1,+v.qty||1);let s='직접 추가';
-    if(!v.memo){if(ok(i)){save+=i.off*q;if(i.offText)vary=true;s=`${won(i.off)} 할인${i.limit?`, 구매제한 ${+i.limit}개`:''}`}
+    if(!v.memo){if(ok(i)){save+=i.off*q;if(i.offText)vary=true;s=`${won(i.off)} 할인${pct(i)?`, 온라인가 ${won(i.price)}`:''}${i.limit?`, 구매제한 ${+i.limit}개`:''}`}
       else s=i&&i.start>ui.date?`방문일에는 할인 전 (${md(i.start)} 시작)`:data?'방문일에는 할인 종료':''}
     return `<li class="${v.done?'done':''}"><input type="checkbox" id="k${esc(id)}" data-done="${esc(id)}" data-f="k${esc(id)}" ${v.done?'checked':''}>${pic(i)}<label for="k${esc(id)}">${esc(v.name)}<small>${s}</small></label>
     <span class="qty"><button data-q="-1" data-id="${esc(id)}" data-f="m${esc(id)}" aria-label="${esc(v.name)} ${q>1?'수량 줄이기':'목록에서 빼기'}">${q>1?'−':'×'}</button><span>${q}</span><button data-q="1" data-id="${esc(id)}" data-f="p${esc(id)}" aria-label="${esc(v.name)} 수량 늘리기" ${i?.limit&&q>=i.limit?'disabled':''}>+</button></span></li>`}).join(''));
